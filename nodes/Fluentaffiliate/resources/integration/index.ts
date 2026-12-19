@@ -1,5 +1,13 @@
 import type { INodeProperties } from 'n8n-workflow';
-import { IF_SET, jsonBody, objectValues, operationRouting, YES_NO } from '../../shared/routing';
+import {
+	IF_SET,
+	jsonBody,
+	objectValues,
+	operationRouting,
+	STRING_ID_LIST,
+	YES_NO,
+} from '../../shared/routing';
+import { FROM_VERSION_1_1 } from '../../shared/versioning';
 
 /** Store and form plugin connectors (`/settings/integrations`, `/settings/integration/*`). */
 const show = (operation: string[]) => ({ resource: ['integration'], operation });
@@ -61,7 +69,7 @@ export const integrationOperations: INodeProperties = {
 	default: 'getAll',
 };
 
-const INTEGRATIONS = [
+export const INTEGRATIONS = [
 	{ name: 'Easy Digital Downloads', value: 'edd' },
 	{ name: 'Fluent Forms', value: 'fluent_forms' },
 	{ name: 'FluentBooking', value: 'fluent_booking' },
@@ -91,6 +99,27 @@ const integrationParam = (name: string, operations: string[], type: 'body' | 'qu
 });
 
 export const integrationFields: INodeProperties[] = [
+	{
+		// Version 1.1: 'Search' joins these options (see version1_1.ts).
+		displayName: 'Filters',
+		name: 'productOptionFilters',
+		type: 'collection',
+		placeholder: 'Add Filter',
+		default: {},
+		displayOptions: { show: { ...show(['getProductOptions']), ...FROM_VERSION_1_1 } },
+		options: [
+			{
+				displayName: 'Include IDs',
+				name: 'includeIds',
+				description:
+					'Product or category IDs to add to the results even when the search leaves them out, separated by commas',
+				type: 'string',
+				default: '',
+				placeholder: 'e.g. 42, 57',
+				routing: { send: { type: 'query', property: 'include_ids', value: STRING_ID_LIST } },
+			},
+		],
+	},
 	integrationParam('integrationKey', ['get', 'getProductOptions'], 'query'),
 	integrationParam('integrationName', ['update', 'updateStatus'], 'body'),
 	{

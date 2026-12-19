@@ -54,11 +54,25 @@ The OpenAPI files give every request body as an empty object. Fields below are f
 - **Update Payout Transaction** `PATCH /payouts/{id}/transactions/{transaction_id}`: `status` (`processing`, `paid`).
 - **Mark All Paid** `PATCH /payouts/{id}/transactions/bulk-action`: no body.
 
+### 5a. Query parameters (field audit, 2026-12-19, plugin 1.8.0, docs 0f6f52a)
+
+Every query key a free controller reads, checked against the node (test `test/fields.test.ts`):
+
+- Lists: `search`, `order_by`, `order_type` on affiliates, referrals, visits, payouts and transactions (also each affiliate's referrals, visits, transactions and customers, a payout's referrals and transactions, and the exports). `order_by` takes any column (`sanitize_sql_orderby`), except customers (`id`, `created_at`, `email`) and affiliates (their own list).
+- `status`: affiliates, referrals, payouts, transactions. An affiliate's visits take `status` = `converted`/`not_converted`; the visit list and export take `convert_status` instead.
+- Search syntax on referrals, visits, payouts and transactions: plain text matches the searchable columns, `column:value` is a LIKE on one column (fillable columns and `id`), `column=value` an exact match (fillable columns only, so `id=5` matches nothing).
+- Affiliates `GET /affiliates`: `filters[<key>][operator|value]` for `total_earnings`, `unpaid_earnings`, `referrals`, `visits`, `payment_email`, `status` (operators `includes`, `not_includes`, `gt`, `lt`, `=`, `!=`, `IN` with an array) and `group` (Pro). A condition whose value is `0` is skipped (`! $value`), so "earnings > 0" can't be asked (seen live 2026-12-19).
+- Pickers: `include_ids[]` on `/settings/options/affiliates`, `/settings/options/users` (max 20) and `/settings/integration/product_cat_options` (string IDs allowed).
+- Body extra: `referral_config.enabled_integrations` (array of integration keys) replaces the list of integrations that track sales and turns each listed one on.
+- Not exposed on purpose: `with_affiliate_lists=yes` on a payout's referrals (adds the admin filter menu's affiliate list), `config.payout_method` on payouts (only Pro registers a method besides `manual`), email setting `template` (one template exists).
+
 Docs mismatches to report to WPManageNinja (wordpress.org forum, one topic):
 
 1. Every request body in the OpenAPI files is an empty object (47 routes).
 2. The referral `status` enum in responses (`pending, approved, rejected, paid`) is not what the plugin uses (`unpaid, pending, rejected, paid, processing, cancelled`).
 3. (Bug, not docs) Update Referral Settings without `referral_variable` saves it as an empty string: `SettingController::saveReferralConfig` runs `preg_replace` on the missing value (1.8.0, seen live 2026-12-06).
+4. The OpenAPI files give every list the same four query parameters (`per_page`, `page`, `search`, `status`). Several lists ignore `search`/`status` (portal lists, customers' `status`, features, integrations, migrations, email notifications), the visit list's filter is `convert_status`, and the real `order_by`, `order_type`, `filters`, `include_ids` and `exclude_affiliates` parameters are missing (2026-12-19).
+5. (Bug) Affiliate list `filters[...]`: a condition whose value is `0` is ignored (2026-12-19).
 
 ## 6. Resource → operation map
 

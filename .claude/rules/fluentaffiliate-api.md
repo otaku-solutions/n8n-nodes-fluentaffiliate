@@ -25,6 +25,8 @@ The facts every request has to respect. Full detail and sources: `docs/research/
   - Update Referral Settings without `referral_variable` saves it as an empty string (`preg_replace` on null), which breaks referral links. The node sends it every time; vendor bug, to report (source 1.8.0 + live, 2026-12-06).
   - Exports return at most 5,000 flat rows under `affiliates`, `referrals`, `visits` or `transactions` (source 1.8.0, 2026-12-06).
   - Migration Start is a 422 when FluentAffiliate already has data; Run Next Step is a 422 "Invalid stage" before a Start (live, 2026-12-06). Enable MCP Hub is a 422 when FluentHub is not active (live, 2026-12-06).
+  - Affiliate list `filters[<field>][operator|value]` skips a condition whose value is `0`; search `column=value` matches only fillable columns (`id=5` finds nothing, `id:5` works) (source 1.8.0 + live, 2026-12-19).
+  - An n8n option value starting with `=` is read as an expression, so the node stores the `=` operator as `equals` and maps it (live, 2026-12-19).
   - List timestamps come back as ISO 8601 UTC with an offset (`2026-12-05T19:44:15+00:00`), and record IDs only grow, so the trigger cursor is the newest ID (live, 2026-12-05).
 
 - No workarounds (Chowderr, 2026-12-04): follow each route as documented. No pre-reads to fill required fields, no read-backs to return a record the API doesn't return, no lookups to translate an ID the API takes directly. If the API misbehaves, verify it on the lab against the latest plugin version and its changelog, then report it to WPManageNinja on the plugin's wordpress.org forum.

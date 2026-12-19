@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+Every query and body field FluentAffiliate reads for a free route is now in the node (field-by-field audit against the 1.8.0 docs and source).
+
+- Affiliate › Get Many: Conditions on total or unpaid earnings, referrals, visits, payment email or status (contains, equals, greater than and so on).
+- Affiliate › Get Referrals, Get Visits and Get Payout Transactions: Search, Sort By and Sort Direction filters. Get Visits can also filter by Converted.
+- Affiliate › Get Customers: Sort By and Sort Direction.
+- Payout › Get Many and Visit › Get Many/Export: Sort By. Payout › Get Referrals: Search, Sort By and Sort Direction.
+- Payout Transaction › Get Many and Export: Search, Sort By and Sort Direction.
+- Lookup › Search Affiliates and Search Users, Integration › Get Product Options: Include IDs.
+- Setting › Update Referral Settings: Enabled Integrations.
+
 ## 0.3.0 (2026-12-08)
 
 Changes asked for by n8n's verification review.

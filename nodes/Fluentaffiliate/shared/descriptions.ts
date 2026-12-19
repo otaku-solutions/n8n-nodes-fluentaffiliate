@@ -97,3 +97,41 @@ export const SORT_DIRECTION_OPTIONS = [
 /** Turns `{ total_paid: { title, amount, ... } }` stat cards into `{ total_paid: amount }`. */
 export const STAT_CARD_NOTE =
 	'Each figure is returned as a number. Money is in the currency set in FluentAffiliate (Settings, Referral Settings).';
+
+/** Filter option: the list's free-text `search` query parameter. */
+export const searchFilterOption = (description: string, placeholder: string): INodeProperties => ({
+	displayName: 'Search',
+	name: 'search',
+	description,
+	type: 'string',
+	default: '',
+	placeholder,
+	routing: { send: { type: 'query', property: 'search' } },
+});
+
+/** Filter option: the list's `order_by` query parameter. */
+export const sortByFilterOption = (
+	columns: Array<{ name: string; value: string }>,
+	defaultColumn = 'id',
+): INodeProperties => ({
+	displayName: 'Sort By',
+	name: 'orderBy',
+	type: 'options',
+	options: columns,
+	default: defaultColumn,
+	routing: { send: { type: 'query', property: 'order_by' } },
+});
+
+/** Filter option: the list's `order_type` query parameter. */
+export const sortDirectionFilterOption: INodeProperties = {
+	displayName: 'Sort Direction',
+	name: 'orderType',
+	type: 'options',
+	options: SORT_DIRECTION_OPTIONS,
+	default: 'DESC',
+	routing: { send: { type: 'query', property: 'order_type' } },
+};
+
+/** Search with 'field=value' (exact) and 'field:value' (contains) on one column, as the list models allow. */
+export const COLUMN_SEARCH_HINT =
+	"Written as 'field=value' it matches one field exactly, and as 'field:value' one field partly";

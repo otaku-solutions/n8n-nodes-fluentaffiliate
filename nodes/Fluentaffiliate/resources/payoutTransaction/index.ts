@@ -1,5 +1,12 @@
 import type { INodeProperties } from 'n8n-workflow';
-import { payoutLocator, transactionLocator } from '../../shared/descriptions';
+import {
+	COLUMN_SEARCH_HINT,
+	payoutLocator,
+	searchFilterOption,
+	sortByFilterOption,
+	sortDirectionFilterOption,
+	transactionLocator,
+} from '../../shared/descriptions';
 import { TRANSACTION_ALL_FIELDS, TRANSACTION_SIMPLE_FIELDS } from '../../shared/fields';
 import { getManyFields, operationRouting, outputFields } from '../../shared/routing';
 
@@ -126,6 +133,16 @@ export const payoutTransactionFields: INodeProperties[] = [
 				default: 'processing',
 				routing: { send: { type: 'query', property: 'status' } },
 			},
+			searchFilterOption(
+				`Matches the amount, date or ID. ${COLUMN_SEARCH_HINT}, e.g. 'affiliate_id=12'.`,
+				'e.g. affiliate_id=12',
+			),
+			sortByFilterOption([
+				{ name: 'Created At', value: 'created_at' },
+				{ name: 'ID', value: 'id' },
+				{ name: 'Total Amount', value: 'total_amount' },
+			]),
+			sortDirectionFilterOption,
 		],
 	},
 	...getManyFields(show(['getAll'])),

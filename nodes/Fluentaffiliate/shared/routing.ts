@@ -401,6 +401,35 @@ export function optionalParameterToQuery(names: string | string[], property: str
 	};
 }
 
+/**
+ * Affiliate 'Get Many' conditions as FluentAffiliate's `filters` query:
+ * `filters[<field>][operator]=gt&filters[<field>][value]=100`. The API keys the
+ * filters by field, so a later condition on the same field replaces an earlier one.
+ * FluentAffiliate skips a condition whose value is 0 (`! $value` in 1.8.0).
+ */
+export const affiliateConditionsToQuery: PreSendAction = async function (
+	this: IExecuteSingleFunctions,
+	requestOptions: IHttpRequestOptions,
+): Promise<IHttpRequestOptions> {
+	const conditions = (this.getNodeParameter('conditions.condition', []) ?? []) as Array<{
+		field?: string;
+		operator?: string;
+		value?: string | number;
+	}>;
+	const qs: IDataObject = { ...((requestOptions.qs as IDataObject) ?? {}) };
+	for (const { field, operator, value } of conditions) {
+		if (!field || !operator || value === undefined || String(value).trim() === '') continue;
+		// An option value of '=' would be read as an n8n expression, so 'Equals' is stored as 'equals'.
+		qs[`filters[${field}][operator]`] = operator === 'equals' ? '=' : operator;
+		qs[`filters[${field}][value]`] = String(value).trim();
+	}
+	return { ...requestOptions, qs };
+};
+
+/** Routing value: a comma-separated ID list sent as an array of strings, for IDs that may not be numbers. */
+export const STRING_ID_LIST =
+	'={{ String($value ?? "").split(",").map(id => id.trim()).filter(id => id !== "") }}';
+
 /** Routing value: a comma-separated ID list (`3, 12`) sent as an array of numbers. */
 export const ID_LIST =
 	'={{ String($value ?? "").split(",").map(id => Number(id.trim())).filter(id => id > 0) }}';
