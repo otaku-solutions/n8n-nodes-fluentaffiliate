@@ -1,5 +1,6 @@
 import type { INodeProperties } from 'n8n-workflow';
 import { IF_SET, operationRouting, YES_NO } from '../../shared/routing';
+import { INTEGRATIONS } from '../integration';
 
 /**
  * Site-wide settings (`/settings/*`, FluentAffiliate's `AdminPolicy`): referral
@@ -167,6 +168,16 @@ export const settingFields: INodeProperties[] = [
 				],
 				default: 'left',
 				routing: referral('currency_symbol_position'),
+			},
+			{
+				displayName: 'Enabled Integrations',
+				name: 'enabledIntegrations',
+				description:
+					"The plugins FluentAffiliate tracks sales from. Replaces the current list: integrations left out stop tracking. 'Integration › Get Many' shows which are installed.",
+				type: 'multiOptions',
+				options: INTEGRATIONS,
+				default: [],
+				routing: referral('enabled_integrations'),
 			},
 			{
 				displayName: 'Exclude Discount',

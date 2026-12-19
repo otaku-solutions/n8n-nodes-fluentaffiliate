@@ -1,8 +1,17 @@
 import type { INodeProperties } from 'n8n-workflow';
-import { affiliateLocator, SORT_DIRECTION_OPTIONS, userLocator } from '../../shared/descriptions';
+import {
+	affiliateLocator,
+	COLUMN_SEARCH_HINT,
+	searchFilterOption,
+	SORT_DIRECTION_OPTIONS,
+	sortByFilterOption,
+	sortDirectionFilterOption,
+	userLocator,
+} from '../../shared/descriptions';
 import {
 	getManyFields,
 	ID_LIST,
+	affiliateConditionsToQuery,
 	operationRouting,
 	outputFields,
 	parameterToBody,
@@ -562,6 +571,47 @@ export const affiliateFields: INodeProperties[] = [
 				default: 'unpaid',
 				routing: { send: { type: 'query', property: 'status' } },
 			},
+			searchFilterOption(
+				`Matches the description, amount or campaign. ${COLUMN_SEARCH_HINT}, e.g. 'provider_id=1042'.`,
+				'e.g. provider_id=1042',
+			),
+			sortByFilterOption([
+				{ name: 'Amount', value: 'amount' },
+				{ name: 'Created At', value: 'created_at' },
+				{ name: 'ID', value: 'id' },
+			]),
+			sortDirectionFilterOption,
+		],
+	},
+	{
+		displayName: 'Filters',
+		name: 'visitFilters',
+		type: 'collection',
+		placeholder: 'Add Filter',
+		default: {},
+		displayOptions: { show: show(['getVisits']) },
+		options: [
+			{
+				displayName: 'Converted',
+				name: 'convertStatus',
+				description: 'Whether the visit led to a referral',
+				type: 'options',
+				options: [
+					{ name: 'Converted', value: 'converted', description: 'Led to a referral' },
+					{ name: 'Not Converted', value: 'not_converted' },
+				],
+				default: 'converted',
+				routing: { send: { type: 'query', property: 'status' } },
+			},
+			searchFilterOption(
+				`Matches the landing page, referrer or UTM tags. ${COLUMN_SEARCH_HINT}, e.g. 'utm_source=newsletter'.`,
+				'e.g. utm_source=newsletter',
+			),
+			sortByFilterOption([
+				{ name: 'Created At', value: 'created_at' },
+				{ name: 'ID', value: 'id' },
+			]),
+			sortDirectionFilterOption,
 		],
 	},
 	{
@@ -583,6 +633,16 @@ export const affiliateFields: INodeProperties[] = [
 				default: 'paid',
 				routing: { send: { type: 'query', property: 'status' } },
 			},
+			searchFilterOption(
+				`Matches the amount, date or ID. ${COLUMN_SEARCH_HINT}, e.g. 'payout_id=3'.`,
+				'e.g. payout_id=3',
+			),
+			sortByFilterOption([
+				{ name: 'Created At', value: 'created_at' },
+				{ name: 'ID', value: 'id' },
+				{ name: 'Total Amount', value: 'total_amount' },
+			]),
+			sortDirectionFilterOption,
 		],
 	},
 	{
@@ -601,6 +661,68 @@ export const affiliateFields: INodeProperties[] = [
 				default: '',
 				placeholder: 'e.g. nathan@example.com',
 				routing: { send: { type: 'query', property: 'search' } },
+			},
+			sortByFilterOption([
+				{ name: 'Created At', value: 'created_at' },
+				{ name: 'Email', value: 'email' },
+				{ name: 'ID', value: 'id' },
+			]),
+			sortDirectionFilterOption,
+		],
+	},
+	{
+		displayName: 'Conditions',
+		name: 'conditions',
+		description:
+			"Only affiliates that match every condition. One condition per field. FluentAffiliate ignores a condition whose value is 0, so use 'Less Than' 1 to find zero.",
+		type: 'fixedCollection',
+		typeOptions: { multipleValues: true },
+		placeholder: 'Add Condition',
+		default: {},
+		displayOptions: { show: show(['getAll']) },
+		routing: { send: { preSend: [affiliateConditionsToQuery] } },
+		options: [
+			{
+				displayName: 'Condition',
+				name: 'condition',
+				values: [
+					{
+						displayName: 'Field',
+						name: 'field',
+						type: 'options',
+						options: [
+							{ name: 'Payment Email', value: 'payment_email' },
+							{ name: 'Referrals', value: 'referrals', description: 'Number of referrals' },
+							{ name: 'Status', value: 'status' },
+							{ name: 'Total Earnings', value: 'total_earnings' },
+							{ name: 'Unpaid Earnings', value: 'unpaid_earnings' },
+							{ name: 'Visits', value: 'visits', description: 'Number of visits' },
+						],
+						default: 'total_earnings',
+					},
+					{
+						displayName: 'Operator',
+						name: 'operator',
+						type: 'options',
+						options: [
+							{ name: 'Contains', value: 'includes' },
+							{ name: 'Does Not Contain', value: 'not_includes' },
+							// '=' would be read as an expression, so the routing maps 'equals' to it
+							{ name: 'Equals', value: 'equals' },
+							{ name: 'Greater Than', value: 'gt' },
+							{ name: 'Less Than', value: 'lt' },
+							{ name: 'Not Equals', value: '!=' },
+						],
+						default: 'gt',
+					},
+					{
+						displayName: 'Value',
+						name: 'value',
+						type: 'string',
+						default: '',
+						placeholder: 'e.g. 100',
+					},
+				],
 			},
 		],
 	},

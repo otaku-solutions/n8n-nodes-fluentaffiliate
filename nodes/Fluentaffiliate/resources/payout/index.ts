@@ -1,5 +1,14 @@
 import type { INodeProperties } from 'n8n-workflow';
-import { affiliateLocator, payoutLocator, SORT_DIRECTION_OPTIONS } from '../../shared/descriptions';
+import {
+	affiliateLocator,
+	COLUMN_SEARCH_HINT,
+	payoutLocator,
+	searchFilterOption,
+	SORT_DIRECTION_OPTIONS,
+	sortByFilterOption,
+	sortDirectionFilterOption,
+} from '../../shared/descriptions';
+import { FROM_VERSION_1_1 } from '../../shared/versioning';
 import { REFERRAL_ALL_FIELDS, REFERRAL_SIMPLE_FIELDS } from '../../shared/fields';
 import { DAY_VALUE } from '../../shared/stats';
 import {
@@ -270,6 +279,12 @@ export const payoutFields: INodeProperties[] = [
 				default: 'processing',
 				routing: { send: { type: 'query', property: 'status' } },
 			},
+			sortByFilterOption([
+				{ name: 'Created At', value: 'created_at' },
+				{ name: 'ID', value: 'id' },
+				{ name: 'Title', value: 'title' },
+				{ name: 'Total Amount', value: 'total_amount' },
+			]),
 			{
 				displayName: 'Sort Direction',
 				name: 'orderType',
@@ -278,6 +293,27 @@ export const payoutFields: INodeProperties[] = [
 				default: 'DESC',
 				routing: { send: { type: 'query', property: 'order_type' } },
 			},
+		],
+	},
+	{
+		// Version 1.1: 'Only Affiliate' joins these options (see version1_1.ts).
+		displayName: 'Filters',
+		name: 'payoutReferralFilters',
+		type: 'collection',
+		placeholder: 'Add Filter',
+		default: {},
+		displayOptions: { show: { ...show(['getReferrals']), ...FROM_VERSION_1_1 } },
+		options: [
+			searchFilterOption(
+				`Matches the description, amount or campaign. ${COLUMN_SEARCH_HINT}, e.g. 'provider_id=1042'.`,
+				'e.g. provider_id=1042',
+			),
+			sortByFilterOption([
+				{ name: 'Amount', value: 'amount' },
+				{ name: 'Created At', value: 'created_at' },
+				{ name: 'ID', value: 'id' },
+			]),
+			sortDirectionFilterOption,
 		],
 	},
 	{

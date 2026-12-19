@@ -1,6 +1,6 @@
 {
 	"node": "n8n-nodes-fluentaffiliate.fluentaffiliate",
-	"nodeVersion": "1.0",
+	"nodeVersion": "1.1",
 	"codexVersion": "1.0",
 	"categories": ["Marketing & Content", "Sales"],
 	"resources": {

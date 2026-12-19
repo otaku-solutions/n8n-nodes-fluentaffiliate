@@ -1,5 +1,5 @@
 import type { INodeProperties } from 'n8n-workflow';
-import { SORT_DIRECTION_OPTIONS } from '../../shared/descriptions';
+import { SORT_DIRECTION_OPTIONS, sortByFilterOption } from '../../shared/descriptions';
 import { VISIT_ALL_FIELDS, VISIT_SIMPLE_FIELDS } from '../../shared/fields';
 import { getManyFields, operationRouting, outputFields } from '../../shared/routing';
 
@@ -68,10 +68,13 @@ export const visitFields: INodeProperties[] = [
 				placeholder: 'e.g. utm_source=newsletter',
 				routing: { send: { type: 'query', property: 'search' } },
 			},
+			sortByFilterOption([
+				{ name: 'Created At', value: 'created_at' },
+				{ name: 'ID', value: 'id' },
+			]),
 			{
 				displayName: 'Sort Direction',
 				name: 'orderType',
-				description: 'Visits are sorted by ID, which follows the time of the visit',
 				type: 'options',
 				options: SORT_DIRECTION_OPTIONS,
 				default: 'DESC',
