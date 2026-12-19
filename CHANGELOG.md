@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 (2026-12-19)
 
 Every query and body field FluentAffiliate reads for a free route is now in the node (field-by-field audit against the 1.8.0 docs and source).
 
@@ -11,6 +11,7 @@ Every query and body field FluentAffiliate reads for a free route is now in the 
 - Payout Transaction › Get Many and Export: Search, Sort By and Sort Direction.
 - Lookup › Search Affiliates and Search Users, Integration › Get Product Options: Include IDs.
 - Setting › Update Referral Settings: Enabled Integrations.
+- Repository, homepage and documentation links now point to github.com/otaku-solutions.
 
 ## 0.3.0 (2026-12-08)
 
