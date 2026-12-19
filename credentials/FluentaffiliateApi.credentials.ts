@@ -18,7 +18,7 @@ export class FluentaffiliateApi implements ICredentialType {
 		dark: 'file:../icons/fluentaffiliate.dark.svg',
 	};
 
-	documentationUrl = 'https://github.com/hamchowderr/n8n-nodes-fluentaffiliate#-credentials';
+	documentationUrl = 'https://github.com/otaku-solutions/n8n-nodes-fluentaffiliate#-credentials';
 
 	properties: INodeProperties[] = [
 		{

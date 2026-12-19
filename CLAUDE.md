@@ -4,10 +4,10 @@
 
 ## What this is
 
-- n8n community node for FluentAffiliate, the WordPress affiliate program plugin by WPManageNinja (affiliates, referrals, visits, payouts). Package `n8n-nodes-fluentaffiliate`, repo `hamchowderr/n8n-nodes-fluentaffiliate`, MIT.
+- n8n community node for FluentAffiliate, the WordPress affiliate program plugin by WPManageNinja (affiliates, referrals, visits, payouts). Package `n8n-nodes-fluentaffiliate`, repo `otaku-solutions/n8n-nodes-fluentaffiliate`, MIT.
 - Target: verified community node, installable on n8n Cloud.
 - Shape: one action node (`nodes/Fluentaffiliate`, declarative with programmatic hooks), one polling trigger node (`nodes/FluentaffiliateTrigger`; FluentAffiliate has no outgoing webhooks), one credential (`credentials/FluentaffiliateApi.credentials.ts`).
-- Built from the FluentCommunity package (`hamchowderr/n8n-nodes-fluentcommunity`), itself from the FluentCRM template. `credentials/` and `nodes/Fluentaffiliate/shared/` are copied, not imported, because verified nodes can't have runtime dependencies. A fix to shared code goes to the other Fluent packages too.
+- Built from the FluentCommunity package (`otaku-solutions/n8n-nodes-fluentcommunity`), itself from the FluentCRM template. `credentials/` and `nodes/Fluentaffiliate/shared/` are copied, not imported, because verified nodes can't have runtime dependencies. A fix to shared code goes to the other Fluent packages too.
 
 ## Read first
 
